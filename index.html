@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZIP Code Detector</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color: #fff;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 40px 60px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    animation: fadeIn 1s ease-in-out;
+  }
+  h1 { font-size: 2.5em; margin-bottom: 20px; }
+  p { font-size: 1.2em; margin-bottom: 10px; }
+  #zip {
+    font-size: 2em;
+    font-weight: 600;
+    margin-top: 15px;
+    color: #fffa;
+  }
+  .fallback {
+    margin-top: 20px;
+    font-size: 0.9em;
+    color: #ffdd;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Welcome!</h1>
+  <p>Your ZIP code is:</p>
+  <p id="zip">Detecting...</p>
+  <div class="fallback" id="fallback"></div>
+</div>
+
+<script>
+  async function getZipCode(lat, lon) {
+    try {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`;
+      const response = await fetch(url);
+      const data = await response.json();
+      const zip = data.address.postcode || 'Not found';
+      document.getElementById('zip').textContent = zip;
+    } catch (err) {
+      console.error(err);
+      document.getElementById('zip').textContent = 'Error detecting ZIP code';
+    }
+  }
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      position => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        getZipCode(lat, lon);
+      },
+      error => {
+        console.warn(error);
+        document.getElementById('zip').textContent = 'Unable to detect';
+        document.getElementById('fallback').textContent = 
+          'Please enter your ZIP code manually if you want personalized content.';
+      }
+    );
+  } else {
+    document.getElementById('zip').textContent = 'Geolocation not supported';
+    document.getElementById('fallback').textContent = 
+      'Please enter your ZIP code manually if you want personalized content.';
+  }
+</script>
+
+</body>
+</html>
